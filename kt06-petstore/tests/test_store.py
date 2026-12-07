@@ -27,10 +27,12 @@ def test_inventory_wrong_method(api):
 @allure.title("Создание заказа")
 def test_create_order(api):
     order = Order()
-    response = api.request("POST", "store/order", json=order.payload())
-    assert response.status_code == 200
-    assert Order.model_validate(response.json()) == order
-    api.request("DELETE", f"store/order/{order.id}")
+    try:
+        response = api.request("POST", "store/order", json=order.payload())
+        assert response.status_code == 200
+        assert Order.model_validate(response.json()) == order
+    finally:
+        api.request("DELETE", f"store/order/{order.id}")
 
 
 @allure.story("POST /store/order")

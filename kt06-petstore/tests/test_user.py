@@ -14,10 +14,12 @@ MISSING_USER = "no_such_user_zz91"
 @allure.title("Создание пользователя")
 def test_create_user(api):
     user = User()
-    response = api.request("POST", "user", json=user.payload())
-    assert response.status_code == 200
-    assert ApiResponse.model_validate(response.json()).message == str(user.id)
-    api.request("DELETE", f"user/{user.username}")
+    try:
+        response = api.request("POST", "user", json=user.payload())
+        assert response.status_code == 200
+        assert ApiResponse.model_validate(response.json()).message == str(user.id)
+    finally:
+        api.request("DELETE", f"user/{user.username}")
 
 
 @allure.story("POST /user")
@@ -36,11 +38,14 @@ def test_create_user_invalid_json(api):
 @allure.title("Массовое создание пользователей ({endpoint})")
 def test_create_users_batch(api, endpoint):
     users = [User(), User()]
-    response = api.request("POST", f"user/{endpoint}", json=[u.payload() for u in users])
-    assert response.status_code == 200
-    for user in users:
-        assert api.wait_for("GET", f"user/{user.username}").status_code == 200
-        api.request("DELETE", f"user/{user.username}")
+    try:
+        response = api.request("POST", f"user/{endpoint}", json=[u.payload() for u in users])
+        assert response.status_code == 200
+        for user in users:
+            assert api.wait_for("GET", f"user/{user.username}").status_code == 200
+    finally:
+        for user in users:
+            api.request("DELETE", f"user/{user.username}")
 
 
 @allure.story("POST /user/createWithArray, /user/createWithList")
@@ -73,9 +78,9 @@ def test_login(api, new_user):
 @allure.severity(allure.severity_level.BLOCKER)
 @allure.title("Вход с неверным паролем")
 @known_bug("BUG-05", "вход с неверным паролем успешен")
-def test_login_wrong_password(api):
+def test_login_wrong_password(api, new_user):
     response = api.request("GET", "user/login",
-                           params={"username": MISSING_USER, "password": "wrong"})
+                           params={"username": new_user.username, "password": "wrong"})
     assert response.status_code == 400
 
 

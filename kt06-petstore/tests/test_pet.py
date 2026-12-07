@@ -11,10 +11,12 @@ pytestmark = allure.feature("Pet")
 @allure.title("Создание питомца")
 def test_add_pet(api):
     pet = Pet()
-    response = api.request("POST", "pet", json=pet.payload())
-    assert response.status_code == 200
-    assert Pet.model_validate(response.json()) == pet
-    api.request("DELETE", f"pet/{pet.id}")
+    try:
+        response = api.request("POST", "pet", json=pet.payload())
+        assert response.status_code == 200
+        assert Pet.model_validate(response.json()) == pet
+    finally:
+        api.request("DELETE", f"pet/{pet.id}")
 
 
 @allure.story("POST /pet")
@@ -68,9 +70,12 @@ def test_find_by_invalid_status(api):
 @allure.severity(allure.severity_level.MINOR)
 @allure.title("Поиск по тегу")
 def test_find_by_tags(api, new_pet):
-    response = api.request("GET", "pet/findByTags", params={"tags": "friendly"})
+    response = api.wait_for("GET", "pet/findByTags", params={"tags": "friendly"},
+                            check=lambda r: bool(r.json()))
     assert response.status_code == 200
-    assert all(any(t.get("name") == "friendly" for t in p["tags"]) for p in response.json())
+    pets = response.json()
+    assert pets, "список не должен быть пустым"
+    assert all(any(t.get("name") == "friendly" for t in p["tags"]) for p in pets)
 
 
 @allure.story("GET /pet/findByTags")
