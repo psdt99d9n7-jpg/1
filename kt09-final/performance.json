@@ -1,0 +1,38 @@
+{
+  "pages": {
+    "/login": {
+      "ttfb": 812,
+      "fcp": 2108,
+      "dom": 2070,
+      "load": 2072
+    },
+    "/register": {
+      "ttfb": 822,
+      "fcp": 2216,
+      "dom": 2181,
+      "load": 2183
+    },
+    "/books": {
+      "ttfb": 809,
+      "fcp": 2112,
+      "dom": 2077,
+      "load": 2079
+    },
+    "/profile": {
+      "ttfb": 807,
+      "fcp": 2216,
+      "dom": 2185,
+      "load": 2186
+    }
+  },
+  "api": {
+    "/BookStore/v1/Books": {
+      "median": 1023,
+      "max": 1146
+    },
+    "/BookStore/v1/Book?ISBN=9781449325862": {
+      "median": 1048,
+      "max": 1084
+    }
+  }
+}
