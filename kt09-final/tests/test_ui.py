@@ -34,7 +34,7 @@ def test_tc13_logout(page, user):
     expect(page).to_have_url(re.compile("/login"))
 
 
-@bug("BUG-04: в автоматизированном браузере форма отклоняется с «Please verify reCaptcha», капчи на странице не видно")
+@bug("BUG-04: форма отклоняется с «Please verify reCaptcha», капчи на странице не видно")
 def test_tc14_register_form(page):
     open_page(page, "/register")
     for field, value in [("firstname", "Ivan"), ("lastname", "Test"),
